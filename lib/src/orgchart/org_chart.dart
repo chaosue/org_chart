@@ -120,6 +120,7 @@ class OrgChartState<E> extends BaseGraphState<E, OrgChart<E>> {
                     widget.isDraggable ? (_) => finishDragging(node) : null,
                 child: widget.builder(
                   NodeBuilderDetails(
+                    node: node,
                     item: node.data,
                     level: level,
                     hideNodes: ({hide, center = true}) =>
@@ -130,8 +131,8 @@ class OrgChartState<E> extends BaseGraphState<E, OrgChart<E>> {
                         overlappingNodes.first.data == node.data,
                   ),
                 ),
-              ),
-            )),
+              )),
+            ),
           ),
         ),
       );

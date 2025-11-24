@@ -16,7 +16,7 @@ dependencies:
   flutter:
     sdk: flutter
   
-  custom_interactive_viewer: ^0.0.7
+  custom_interactive_viewer: ^0.0.8
     # path: ../custom_interactive_viewer
 
   pdf: ^3.11.3

@@ -1,6 +1,6 @@
 library;
 
-export 'src/orgchart/org_chart.dart' show OrgChart;
+export 'src/orgchart/org_chart.dart' show OrgChart, OrgChartState;
 export 'src/orgchart/org_chart_controller.dart'
     show OrgChartController, ActionOnNodeRemoval;
 
