@@ -1,6 +1,10 @@
+import 'package:org_chart/src/common/node.dart';
+
 /// Contains all necessary properties that are passed to the node builder function
 /// to customize the appearance and behavior of each node in the graph.
 class NodeBuilderDetails<T> {
+  final Node<T> node;
+
   /// The data item associated with this node
   final T item;
 
@@ -24,6 +28,7 @@ class NodeBuilderDetails<T> {
 
   /// Creates a details object with all required node properties
   const NodeBuilderDetails({
+    required this.node,
     required this.item,
     required this.level,
     required this.hideNodes,
@@ -42,6 +47,7 @@ class NodeBuilderDetails<T> {
     bool? isOverlapped,
   }) {
     return NodeBuilderDetails<T>(
+      node: Node(data: item ?? this.item, position: node.position, hideNodes: node.hideNodes),
       item: item ?? this.item,
       level: level ?? this.level,
       hideNodes: hideNodes ?? this.hideNodes,

@@ -198,6 +198,7 @@ class GenogramState<E> extends BaseGraphState<E, Genogram<E>> {
                     widget.isDraggable ? (_) => finishDragging(node) : null,
                 child: widget.builder(
                   NodeBuilderDetails(
+                    node: node,
                     item: node.data,
                     level: level,
                     hideNodes: ({hide, center = true}) =>
