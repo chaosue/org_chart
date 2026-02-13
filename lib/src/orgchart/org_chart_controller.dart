@@ -104,4 +104,14 @@ class OrgChartController<E> extends BaseGraphController<E>
   void onLayoutComplete() {
     rebuildQuadTree();
   }
+
+  /// Restores a node to its last position before a move operation
+  void restoreNodeLastPosition(String nodeId) {
+    final node =
+        nodes.where((node) => idProvider(node.data) == nodeId).firstOrNull;
+    if (node == null || node.positionBeforeMoving == null) return;
+    node.position = node.positionBeforeMoving!;
+    markLayoutWithoutRepositioning();
+    requestLayout(center: false);
+  }
 }

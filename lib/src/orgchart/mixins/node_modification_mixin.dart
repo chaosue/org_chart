@@ -26,6 +26,7 @@ mixin NodeModificationMixin<E> {
         nodes.where((element) => idProvider(element.data) == id).firstOrNull;
     if (nodeToRemove == null) return;
 
+    nodes.remove(nodeToRemove);
     // Clear caches when removing nodes
     clearCachesAndRebuildIndexes();
 
@@ -54,7 +55,6 @@ mixin NodeModificationMixin<E> {
       }
     }
 
-    nodes.remove(nodeToRemove);
     if (recalculatePosition) {
       calculatePosition(center: centerGraph);
     }

@@ -219,6 +219,7 @@ abstract class BaseGraphState<E, T extends BaseGraph<E>> extends State<T>
   }
 
   void startDragging(Node<E> node) {
+    node.positionBeforeMoving = node.position;
     draggedID = widget.controller.idProvider(node.data);
     widget.controller.draggedNodeId = draggedID;
     setState(() {});

@@ -14,6 +14,13 @@ mixin NodePositioningMixin<E> {
   double get spacing;
   double get runSpacing;
   void requestLayout({bool center});
+  bool _layoutNeedsCalculatePositions = true;
+
+  /// Marks that the next [performLayout] should not recalculate node positions.
+  void markLayoutWithoutRepositioning() {
+    _layoutNeedsCalculatePositions = false;
+  }
+
   void Function(void Function() function)? get setState;
   void Function()? get centerGraph;
   int getLevel(Node<E> node);
@@ -31,7 +38,10 @@ mixin NodePositioningMixin<E> {
   /// Performs layout using measured node sizes.
   void performLayout() {
     _buildLevelMetrics();
-
+    if (!_layoutNeedsCalculatePositions) {
+      _layoutNeedsCalculatePositions = true;
+      return;
+    }
     double offset = 0;
     for (Node<E> node in roots) {
       offset += _calculateNodePositions(

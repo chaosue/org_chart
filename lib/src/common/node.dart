@@ -5,6 +5,9 @@ class Node<E> {
   /// The position of the node in the graph
   Offset position;
 
+  /// The position of the node in the graph before last moving
+  Offset? positionBeforeMoving;
+
   /// The measured size of the node widget
   Size size;
 
