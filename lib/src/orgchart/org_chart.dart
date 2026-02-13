@@ -10,6 +10,8 @@ import 'package:org_chart/src/common/edge_label_layer.dart';
 /// A widget that displays an organizational chart
 class OrgChart<E> extends BaseGraph<E> {
   final void Function(E dragged, E target, bool isTargetSubnode)? onDrop;
+  final void Function(Node<E>? dragged, Node<E>? target, bool isTargetSubnode)?
+      onOverlappingChanged;
 
   OrgChart({
     super.key,
@@ -33,6 +35,7 @@ class OrgChart<E> extends BaseGraph<E> {
     super.zoomConfig,
     super.focusNode,
     this.onDrop,
+    this.onOverlappingChanged,
   });
 
   @override
@@ -102,9 +105,6 @@ class OrgChartState<E> extends BaseGraphState<E, OrgChart<E>> {
   }
 
   void finishDragging(Node<E> node) {
-    // Do a final overlap check
-    overlapping = widget.controller.getOverlapping(node);
-
     if (overlapping.isNotEmpty) {
       widget.onDrop?.call(node.data, overlapping.first.data,
           controller.isSubNode(node, overlapping.first));
@@ -176,31 +176,48 @@ class OrgChartState<E> extends BaseGraphState<E, OrgChart<E>> {
               maintainSize: true,
               maintainState: true,
               child: Listener(
-                onPointerDown: handleTapDown,
-                child: GestureDetector(
-                onSecondaryTap: () => showNodeMenu(context, node),
-                onLongPress: () => showNodeMenu(context, node),
-                onPanStart:
-                    widget.isDraggable ? (_) => startDragging(node) : null,
-                onPanUpdate: widget.isDraggable
-                    ? (details) => updateDragging(node, details)
-                    : null,
-                onPanEnd:
-                    widget.isDraggable ? (_) => finishDragging(node) : null,
-                child: widget.builder(
-                  NodeBuilderDetails(
-                    node: node,
-                    item: node.data,
-                    level: level,
-                    hideNodes: ({hide, center = true}) =>
-                        toggleHideNodes(node, hide, center),
-                    nodesHidden: node.hideNodes,
-                    isBeingDragged: nodeId == draggedID,
-                    isOverlapped: overlappingNodes.isNotEmpty &&
-                        overlappingNodes.first.data == node.data,
-                  ),
-                ),
-              )),
+                  onPointerDown: handleTapDown,
+                  child: GestureDetector(
+                    onSecondaryTap: () => showNodeMenu(context, node),
+                    onLongPress: () => showNodeMenu(context, node),
+                    onPanStart:
+                        widget.isDraggable ? (_) => startDragging(node) : null,
+                    onPanUpdate: widget.isDraggable
+                        ? (details) {
+                            final lastOverLappingNode = overlapping.firstOrNull;
+                            updateDragging(node, details);
+                            if (widget.onOverlappingChanged == null) {
+                              return;
+                            }
+                            if (lastOverLappingNode ==
+                                overlapping.firstOrNull) {
+                              return;
+                            }
+                            var isSubNode = false;
+                            if (overlapping.firstOrNull != null) {
+                              isSubNode = controller.isSubNode(
+                                  node, overlapping.firstOrNull!);
+                            }
+                            widget.onOverlappingChanged?.call(
+                                node, overlapping.firstOrNull, isSubNode);
+                          }
+                        : null,
+                    onPanEnd:
+                        widget.isDraggable ? (_) => finishDragging(node) : null,
+                    child: widget.builder(
+                      NodeBuilderDetails(
+                        node: node,
+                        item: node.data,
+                        level: level,
+                        hideNodes: ({hide, center = true}) =>
+                            toggleHideNodes(node, hide, center),
+                        nodesHidden: node.hideNodes,
+                        isBeingDragged: nodeId == draggedID,
+                        isOverlapped: overlappingNodes.isNotEmpty &&
+                            overlappingNodes.first.data == node.data,
+                      ),
+                    ),
+                  )),
             ),
           ),
         ),
